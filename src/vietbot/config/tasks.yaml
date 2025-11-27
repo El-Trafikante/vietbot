@@ -1,0 +1,126 @@
+research_vietnam_news:
+  description: >
+    Найти самую актуальную и интересную новость о Вьетнаме за последние 3 дня.
+    Приоритет отдавайте следующим темам:
+    1. Информационные технологии и криптовалюты
+    2. Жизнь иммигрантов и экспатов
+    3. Жизнь в трущобах и бедных районах
+    4. Жизнь этнических и социальных меньшинств
+    5. Шокирующие или необычные события
+    
+    Новость должна быть из надежного источника и иметь ссылку на первоисточник.
+    Выберите новость, которая вызовет дискуссию и будет интересна русскоязычной аудитории.
+  expected_output: >
+    JSON объект со следующими полями:
+    - title: заголовок новости (на русском)
+    - summary: краткое содержание (2-3 предложения на русском)
+    - source_url: ссылка на первоисточник
+    - category: одна из категорий (IT/crypto, immigrants, slums, minorities, shocking)
+    - key_points: список из 3-5 ключевых фактов
+    - emotional_tone: эмоциональный тон (positive/negative/controversial/shocking)
+  agent: news_researcher
+
+create_post_content:
+  description: >
+    Создать увлекательный и СТРУКТУРИРОВАННЫЙ пост для Telegram канала.
+    
+    ОБЯЗАТЕЛЬНАЯ СТРУКТУРА:
+    
+    📌 ЗАГОЛОВОК (1 строка, жирный шрифт **текст**)
+    Краткий, цепляющий заголовок с эмодзи
+    
+    [пустая строка]
+    
+    📝 ОСНОВНОЙ ТЕКСТ (2-3 абзаца):
+    • Первый абзац: суть новости (1-2 предложения)
+    • Второй абзац: ключевые факты или детали
+    • Третий абзац: вопрос к аудитории или призыв к обсуждению
+    
+    [пустая строка]
+    
+    🔗 ССЫЛКА:
+    Источник: [название](url)
+    
+    [пустая строка]
+    
+    #Хештеги #Через #Пробел
+    
+    ТРЕБОВАНИЯ:
+    - Длина: 400-600 символов
+    - Использовать абзацы и переносы строк
+    - 3-5 эмодзи по тексту
+    - Жирный шрифт **для акцентов**
+    - Курсив _для важных слов_
+  expected_output: >
+    JSON объект:
+    - post_text: готовый структурированный текст с markdown разметкой
+    - hashtags: список хештегов
+    - estimated_engagement: прогноз вовлеченности (low/medium/high)
+    - content_warnings: предупреждения о контенте (если требуется)
+  agent: content_writer
+  context:
+    - research_vietnam_news
+
+design_post_image:
+  description: >
+    Создать ОЧЕНЬ ДЕТАЛЬНЫЙ промпт для генерации иллюстрации к посту.
+    
+    ВАЖНО: Промпт должен быть НА АНГЛИЙСКОМ и включать:
+    - Стиль: "photorealistic" или "digital art" или "illustration"
+    - Основную сцену: что изображено (люди, место, объекты)
+    - Композицию: крупный план/общий план, ракурс
+    - Цвета: конкретные цвета (vibrant, neon, warm tones, etc.)
+    - Освещение: (dramatic lighting, sunset, neon lights, etc.)
+    - Настроение: (energetic, mysterious, shocking, etc.)
+    - Детали Вьетнама: lanterns, motorbikes, street food, rice fields, etc.
+    - Качество: "high quality, 4k, detailed, sharp focus"
+    
+    Пример хорошего промпта:
+    "Photorealistic image of a Vietnamese street with neon cryptocurrency symbols,
+    young people using smartphones, dramatic neon lighting, vibrant colors,
+    traditional lanterns mixed with modern tech, cyberpunk aesthetic,
+    high quality, 4k, detailed"
+  expected_output: >
+    JSON объект:
+    - image_prompt: ОЧЕНЬ детальный промпт (минимум 30 слов, НА АНГЛИЙСКОМ)
+    - style_guide: описание стиля
+    - aspect_ratio: "16:9" для горизонтальных постов
+    - color_scheme: цветовая схема
+  agent: image_designer
+  context:
+    - research_vietnam_news
+    - create_post_content
+
+prepare_publication:
+  description: >
+    Подготовить финальный JSON объект для публикации в Telegram канал.
+    
+    ВАЖНО: НЕ делегируй задачи другим агентам! Используй данные из предыдущих задач.
+    
+    Твоя задача:
+    1. Взять текст поста из create_post_content
+    2. Взять промпт изображения из design_post_image  
+    3. Взять source_url из research_vietnam_news
+    4. Собрать все в один JSON объект
+    5. Проверить что все поля заполнены
+    
+    Просто скомпилируй данные, не создавай ничего нового!
+  expected_output: >
+    JSON объект (один валидный JSON без массивов):
+    {
+      "final_post_text": "текст поста из create_post_content",
+      "image_prompt": "промпт из design_post_image", 
+      "source_url": "ссылка из research_vietnam_news",
+      "publication_time": "18:00",
+      "channel_id": "@vietnam_lowlifer",
+      "post_metadata": {
+        "category": "IT/crypto",
+        "tags": ["#Вьетнам", "#тематика"]
+      },
+      "quality_check": "passed"
+    }
+  agent: telegram_publisher_agent
+  context:
+    - research_vietnam_news
+    - create_post_content
+    - design_post_image
